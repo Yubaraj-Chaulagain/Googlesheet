@@ -18,7 +18,7 @@ import android.view.ViewGroup;
 
 public class MainActivity extends Activity {
     // Paste the deployed Apps Script Web App URL ending in /exec here.
-    private static final String APP_URL = "https://script.google.com/macros/s/AKfycbxlxqJ8iCx7lpedyfl9UJ5fx4lzgwAP1drgQLUxQNQHaKIxzQao2gYbKgYyf4mbvU1LVw/exec";
+    private static final String APP_URL = "https://script.google.com/macros/s/AKfycbz0cB05YHIC0OLeFOST0FqwNJ0s38_UtAeUTuHa7Z3jDgC4J0n6ytIv-qxdyTkZZNvp1Q/exec";
     private WebView web;
 
     @Override public void onCreate(Bundle savedInstanceState) {
