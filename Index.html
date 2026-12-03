@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f3f5f9;color:#182230}header{background:#173b67;color:white;padding:16px;font-size:20px}
+main{max-width:1100px;margin:20px auto;padding:16px}.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #0001;margin-bottom:16px}
+input,button{padding:10px;margin:5px 3px;border:1px solid #ccd3dd;border-radius:7px}button{background:#1769aa;color:white;border:0;cursor:pointer}
+#gridWrap{overflow:auto;max-height:65vh}table{border-collapse:collapse;background:white}td{border:1px solid #d7dce3;min-width:100px;height:28px}td input{width:92%;border:0;margin:0}
+small{color:#5c6572}.hidden{display:none}
+</style></head>
+<body><header>Public Google Sheets Web App</header><main>
+<div class="card" id="auth">
+<h3>Login</h3><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="Password"><button onclick="doLogin()">Login</button>
+<hr><h3>नयाँ User दर्ता</h3><input id="rn" placeholder="पूरा नाम"><input id="ru" placeholder="Username"><input id="rp" type="password" placeholder="Password (कम्तीमा 8 अक्षर)"><button onclick="register()">Register</button>
+<p id="msg"></p></div>
+<div class="card hidden" id="app"><div>Login: <b id="who"></b> <button onclick="logout()">Logout</button> <button id="adminBtn" class="hidden" onclick="loadUsers()">Manage Users</button></div>
+<p><small>कुनै cell मा लेखेपछि Enter थिच्दा Google Sheet मा save हुन्छ।</small></p><div id="gridWrap"></div><div id="users"></div></div>
+</main>
+<script>
+let token='', role='';
+function message(t){document.getElementById('msg').textContent=t}
+function register(){google.script.run.withSuccessHandler(message).withFailureHandler(e=>message(e.message)).registerUser(rn.value,ru.value,rp.value)}
+function doLogin(){google.script.run.withSuccessHandler(r=>{token=r.token;role=r.role;auth.style.display='none';app.classList.remove('hidden');who.textContent=r.username;adminBtn.classList.toggle('hidden',role!=='ADMIN');loadGrid()}).withFailureHandler(e=>message(e.message)).login(lu.value,lp.value)}
+function loadGrid(){google.script.run.withSuccessHandler(r=>{role=r.role;let h='<table>';for(let i=0;i<100;i++){h+='<tr>';for(let j=0;j<26;j++){let v=String(r.grid[i][j]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');h+='<td><input value="'+v+'" data-r="'+i+'" data-c="'+j+'" onchange="save(this)"></td>'}h+='</tr>'}h+='</table>';gridWrap.innerHTML=h}).withFailureHandler(e=>alert(e.message)).getGrid(token)}
+function save(el){google.script.run.withFailureHandler(e=>alert(e.message)).saveCell(token,el.dataset.r,el.dataset.c,el.value)}
+function loadUsers(){google.script.run.withSuccessHandler(rows=>{let h='<h3>User Requests</h3><table>';rows.slice(1).forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><button onclick="status(\\''+r[0]+'\\',\\'APPROVED\\')">Approve</button><button onclick="status(\\''+r[0]+'\\',\\'BLOCKED\\')">Block</button></td></tr>'});users.innerHTML=h+'</table>'}).withFailureHandler(e=>alert(e.message)).adminUsers(token)}
+function status(u,s){google.script.run.withSuccessHandler(loadUsers).withFailureHandler(e=>alert(e.message)).setUserStatus(token,u,s)}
+function logout(){token='';app.classList.add('hidden');auth.style.display='block';users.innerHTML=''}
+</script></body></html>
