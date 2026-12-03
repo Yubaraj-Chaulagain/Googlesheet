@@ -37,11 +37,38 @@ function ensure_(ss,n,h){let s=ss.getSheetByName(n);if(!s)s=ss.insertSheet(n);if
 function hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s),Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
 function setupStatus(){const id=P.getProperty(APP.DB);return {ready:!!id,databaseUrl:P.getProperty(APP.URL)||''};}
 function db_(){const id=P.getProperty(APP.DB);if(!id)throw new Error('पहिले App Setup गर्नुहोस्।');return SpreadsheetApp.openById(id);}
-function session_(t){const s=CacheService.getScriptCache().get('sess_'+t);if(!s)throw new Error('Session expired. फेरि login गर्नुहोस्।');return JSON.parse(s);}
+// Login sessions survive app/WebView restarts. Tokens expire after 30 days or on logout.
+function session_(t){
+  t=String(t||'');
+  if(!t)throw new Error('Login आवश्यक छ। फेरि login गर्नुहोस्।');
+  const key='AUTH_SESSION_'+t, props=PropertiesService.getScriptProperties();
+  let raw=props.getProperty(key);
+  if(!raw) raw=CacheService.getScriptCache().get('sess_'+t); // support sessions created by older app versions
+  if(!raw)throw new Error('Session expired. फेरि login गर्नुहोस्।');
+  const u=JSON.parse(raw);
+  if(u.expiresAt && Date.now()>Number(u.expiresAt)){
+    props.deleteProperty(key);CacheService.getScriptCache().remove('sess_'+t);
+    throw new Error('Session expired. फेरि login गर्नुहोस्।');
+  }
+  return u;
+}
+function validateSession(t){const u=session_(t);return {valid:true,user:u.user,role:u.role};}
+function logoutSession(t){t=String(t||'');if(t){PropertiesService.getScriptProperties().deleteProperty('AUTH_SESSION_'+t);CacheService.getScriptCache().remove('sess_'+t);}return true;}
 function admin_(t){const u=session_(t);if(u.role!=='ADMIN')throw new Error('Admin permission आवश्यक छ।');return u;}
 function activity_(u,a,d){db_().getSheetByName('Activity').appendRow([new Date(),u,a,d]);}
 function registerUser(name,user,pass,email){name=String(name||'').trim();user=String(user||'').trim();if(!name||!user||String(pass||'').length<8)throw new Error('नाम, username र कम्तीमा 8 अक्षरको password राख्नुहोस्।');const s=db_().getSheetByName('Users'),v=s.getDataRange().getValues();if(v.slice(1).some(r=>String(r[0]).toLowerCase()===user.toLowerCase()))throw new Error('Username पहिले नै छ।');s.appendRow([user,name,hash_(pass),'USER','PENDING',new Date(),'','',String(email||'')]);activity_(user,'REGISTER','');return 'Request पठाइयो। Admin approval पर्खनुहोस्।';}
-function login(user,pass){const a=db_().getSheetByName('Users').getDataRange().getValues();const r=a.slice(1).find(x=>String(x[0]).toLowerCase()===String(user||'').trim().toLowerCase());if(!r||r[2]!==hash_(pass))throw new Error('Username वा password गलत छ।');if(r[4]!=='APPROVED')throw new Error(r[4]==='PENDING'?'Admin approval बाँकी छ।':'Account blocked छ।');const token=Utilities.getUuid();CacheService.getScriptCache().put('sess_'+token,JSON.stringify({user:r[0],role:r[3]}),21600);activity_(r[0],'LOGIN','');return {token,user:r[0],role:r[3]};}
+function login(user,pass){
+  const a=db_().getSheetByName('Users').getDataRange().getValues();
+  const r=a.slice(1).find(x=>String(x[0]).toLowerCase()===String(user||'').trim().toLowerCase());
+  if(!r||r[2]!==hash_(pass))throw new Error('Username वा password गलत छ।');
+  if(r[4]!=='APPROVED')throw new Error(r[4]==='PENDING'?'Admin approval बाँकी छ।':'Account blocked छ।');
+  const token=Utilities.getUuid(), expiresAt=Date.now()+30*24*60*60*1000;
+  const session={user:r[0],role:r[3],expiresAt};
+  PropertiesService.getScriptProperties().setProperty('AUTH_SESSION_'+token,JSON.stringify(session));
+  CacheService.getScriptCache().put('sess_'+token,JSON.stringify(session),21600);
+  activity_(r[0],'LOGIN','');
+  return {token,user:r[0],role:r[3],expiresAt};
+}
 function getGrid(t){session_(t);const rows=db_().getSheetByName('Cells').getDataRange().getValues().slice(1);const g=Array.from({length:50},()=>Array(12).fill(''));rows.forEach(r=>{let i=+r[0],j=+r[1];if(i>=0&&i<50&&j>=0&&j<12)g[i][j]=r[2];});return g;}
 function saveCell(t,row,col,value){const u=session_(t);row=+row;col=+col;if(row<0||row>=50||col<0||col>=12)throw new Error('Cell सीमा बाहिर छ।');const s=db_().getSheetByName('Cells'),a=s.getDataRange().getValues();let found=false;for(let i=1;i<a.length;i++)if(+a[i][0]===row&&+a[i][1]===col){s.getRange(i+1,3,1,3).setValues([[value,u.user,new Date()]]);found=true;break;}if(!found)s.appendRow([row,col,value,u.user,new Date()]);return true;}
 function adminUsers(t){admin_(t);return db_().getSheetByName('Users').getDataRange().getValues();}

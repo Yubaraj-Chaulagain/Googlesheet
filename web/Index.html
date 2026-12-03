@@ -10,18 +10,53 @@
 <div id="profile" class="tabview hidden"><h2>My Profile Photo</h2><div id="profileView"></div><input id="profilePhoto" type="file" accept="image/*"><button onclick="uploadProfile()">Upload / Replace Photo</button></div>
 <div id="userArea" class="card hidden"><h2>User Approval</h2><div id="userList"></div></div></section><p id="msg"></p></main>
 <script>
-let token='',role='',forms=[];const $=id=>document.getElementById(id);function message(t){$('msg').textContent=t||''}function fail(e){message(e&&e.message||String(e))}function call(fn,args,ok){const r=google.script.run.withFailureHandler(fail).withSuccessHandler(ok||(()=>{}));r[fn].apply(r,args||[])}
-function start(){if(!window.google||!google.script){message('यो पेज Apps Script /exec URL बाट खोल्नुहोस्।');return;}call('setupStatus',[],s=>{$('setup').classList.toggle('hidden',s.ready);$('auth').classList.toggle('hidden',!s.ready);});}function initApp(){call('initializeApp',[$('an').value,$('au').value,$('ap').value],()=>{message('Database तयार भयो। अब Login गर्नुहोस्।');$('setup').classList.add('hidden');$('auth').classList.remove('hidden');});}
-function registerNow(){call('registerUser',[$('rn').value,$('ru').value,$('rp').value,$('re').value],message);}function loginNow(){call('login',[$('lu').value,$('lp').value],r=>{token=r.token;role=r.role;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='Login: '+r.user+' ('+r.role+')';$('formCreate').classList.toggle('hidden',role!=='ADMIN');$('remTab').classList.toggle('hidden',role!=='ADMIN');$('usersTab').classList.toggle('hidden',role!=='ADMIN');$('dbbtn').classList.toggle('hidden',role!=='ADMIN');loadForms();loadMembers();loadProfile();});}function logout(){token='';$('app').classList.add('hidden');$('auth').classList.remove('hidden');message('');}
+let token='',role='',forms=[];const SESSION_KEY='publicSheetsSession';const $=id=>document.getElementById(id);
+function message(t){$('msg').textContent=t||''}
+function fail(e){const m=e&&e.message||String(e);message(m);if(/session expired|login आवश्यक/i.test(m))clearSavedSession(true);}
+function call(fn,args,ok,onFail){const r=google.script.run.withFailureHandler(onFail||fail).withSuccessHandler(ok||(()=>{}));r[fn].apply(r,args||[])}
+function saveSession(r){token=r.token;role=r.role;try{localStorage.setItem(SESSION_KEY,JSON.stringify({token:r.token,user:r.user,role:r.role,expiresAt:r.expiresAt||0}));}catch(e){}}
+function clearSavedSession(showLogin){token='';role='';try{localStorage.removeItem(SESSION_KEY);}catch(e){}if(showLogin){$('app').classList.add('hidden');$('auth').classList.remove('hidden');}}
+function showApp(user){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent='Login: '+user+' ('+role+')';$('formCreate').classList.toggle('hidden',role!=='ADMIN');$('remTab').classList.toggle('hidden',role!=='ADMIN');$('usersTab').classList.toggle('hidden',role!=='ADMIN');$('dbbtn').classList.toggle('hidden',role!=='ADMIN');loadForms();loadMembers();loadProfile();}
+function start(){if(!window.google||!google.script){message('यो पेज Apps Script /exec URL बाट खोल्नुहोस्।');return;}call('setupStatus',[],s=>{$('setup').classList.toggle('hidden',s.ready);$('auth').classList.toggle('hidden',!s.ready);if(!s.ready)return;let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){}if(!saved||!saved.token){return;}if(saved.expiresAt&&Date.now()>saved.expiresAt){clearSavedSession(false);return;}call('validateSession',[saved.token],v=>{if(v&&v.valid){token=saved.token;role=v.role;showApp(v.user);}else clearSavedSession(false);},()=>clearSavedSession(false));});}
+function initApp(){call('initializeApp',[$('an').value,$('au').value,$('ap').value],()=>{message('Database तयार भयो। अब Login गर्नुहोस्।');$('setup').classList.add('hidden');$('auth').classList.remove('hidden');});}
+function registerNow(){call('registerUser',[$('rn').value,$('ru').value,$('rp').value,$('re').value],message);}
+function loginNow(){call('login',[$('lu').value,$('lp').value],r=>{saveSession(r);showApp(r.user);message('Login सफल भयो।');});}
+function logout(){const old=token;clearSavedSession(true);if(old)call('logoutSession',[old],()=>{});message('Logout भयो।');}
 function showTab(id){document.querySelectorAll('.tabview').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');if(id==='forms')loadForms();if(id==='members')loadMembers();if(id==='profile')loadProfile();}
 function openDb(){call('databaseUrl',[token],u=>window.open(u,'_blank'));}
 function addField(name='',type='text',required=false){const d=document.createElement('div');d.className='fieldrow';d.innerHTML='<input placeholder="Header / Field name"><select><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option><option value="email">Email</option><option value="textarea">Long text</option><option value="select">Dropdown</option><option value="photo">Photo</option></select><button class="danger" type="button">×</button>';d.querySelector('input').value=name;d.querySelector('select').value=type;d.querySelector('button').onclick=()=>d.remove();$('fields').appendChild(d);}
 function createNewForm(){const fs=[...$('fields').children].map(d=>({name:d.querySelector('input').value,type:d.querySelector('select').value,required:false}));call('createForm',[token,$('formName').value,fs],()=>{$('formName').value='';$('fields').innerHTML='';loadForms();message('Form र Google Sheet Tab तयार भयो।');});}
 function loadForms(){call('listForms',[token],a=>{forms=a;$('formList').innerHTML='<h3>Available Forms</h3>'+a.map(f=>`<div class="formitem"><b>${esc(f.name)}</b> <button onclick="openForm('${f.id}')">Open / Data Entry</button> ${role==='ADMIN'?`<button class="danger" onclick="removeForm('${f.id}')">Delete Form</button>`:''}</div>`).join('')||'अहिलेसम्म Form छैन।';});}
 function removeForm(id){if(confirm('यो Form र यसको Sheet का सबै Records मेटाउने?'))call('deleteForm',[token,id],loadForms);}
-function openForm(id){call('formRecords',[token,id],r=>{const f=r.form;$('recordArea').innerHTML=`<h3>${esc(f.name)} – Data Entry</h3><div id="recordForm"></div><input id="editingId" type="hidden"><button onclick="submitRecord('${id}')">Save Record</button><button class="alt" onclick="clearRecordForm()">Clear</button><div class="tablewrap" id="recordsTable"></div>`;const box=$('recordForm');f.fields.forEach((x,i)=>{const label=document.createElement('label');label.textContent=x.name;let input;if(x.type==='textarea'){input=document.createElement('textarea');input.rows=3;}else if(x.type==='photo'){input=document.createElement('input');input.type='file';input.accept='image/*';}else{input=document.createElement('input');input.type=({number:'number',date:'date',email:'email'}[x.type]||'text');}input.id='rf'+i;input.dataset.type=x.type;label.appendChild(input);box.appendChild(label);});renderRecords(id,r);});}
+function openForm(id){message('Form खोलिँदैछ...');call('formRecords',[token,id],r=>{const f=r.form;$('recordArea').innerHTML=`<h3>${esc(f.name)} – Data Entry</h3><div id="recordForm"></div><input id="editingId" type="hidden"><button onclick="submitRecord('${id}')">Save Record</button><button class="alt" onclick="clearRecordForm()">Clear</button><div class="tablewrap" id="recordsTable"></div>`;const box=$('recordForm');f.fields.forEach((x,i)=>{const label=document.createElement('label');label.textContent=x.name;let input;if(x.type==='textarea'){input=document.createElement('textarea');input.rows=3;}else if(x.type==='photo'){input=document.createElement('input');input.type='file';input.accept='image/*';}else{input=document.createElement('input');input.type=({number:'number',date:'date',email:'email'}[x.type]||'text');}input.id='rf'+i;input.dataset.type=x.type;label.appendChild(input);box.appendChild(label);});renderRecords(id,r);message('Form खुल्यो।');},e=>{fail(e);message('Form खोल्न सकिएन: '+(e&&e.message||e));});}
 function renderRecords(id,r){const f=r.form;$('recordsTable').innerHTML='<table><tr>'+f.fields.map(x=>'<th>'+esc(x.name)+'</th>').join('')+'<th>Action</th></tr>'+r.records.map(rec=>'<tr>'+rec.values.map(v=>'<td>'+ (f.fields && f.fields[0] && false ? '' : (String(v||'').startsWith('{') ? photoLink(v) : (String(v||'').startsWith('http')?`<a target="_blank" href="${esc(v)}">Photo</a>`:esc(v))))+'</td>').join('')+`<td><button onclick="editRecord('${id}','${rec.id}')">Edit</button><button class="danger" onclick="removeRecord('${id}','${rec.id}')">Delete</button></td></tr>`).join('')+'</table>';window.currentRecordData=r.records;window.currentForm=f;}
-function submitRecord(id){const f=window.currentForm;const values=[];let pending=0;const finish=()=>{if(pending===0)call('saveFormRecord',[token,id,$('editingId').value,values],()=>openForm(id));};f.fields.forEach((x,i)=>{const el=$('rf'+i);if(x.type==='photo'){if(el.files[0]){pending++;fileData(el.files[0],b=>call('replaceImage',[token,el.dataset.oldDelete||'',b,el.files[0].name],r=>{values[i]=JSON.stringify(r);pending--;finish();}));}else values[i]=el.dataset.old||'';}else values[i]=el.value;});finish();}
+function submitRecord(id){
+  const f=window.currentForm;
+  if(!f)return message('पहिले Form खोल्नुहोस्।');
+  const values=[];let pending=0,failed=false;
+  const finish=()=>{
+    if(pending===0&&!failed){
+      call('saveFormRecord',[token,id,$('editingId').value,values],()=>{
+        message('Record सफलतापूर्वक Save भयो।');openForm(id);
+      });
+    }
+  };
+  f.fields.forEach((x,i)=>{
+    const el=$('rf'+i);
+    if(x.type==='photo'){
+      if(el.files[0]){
+        pending++;
+        fileData(el.files[0],b=>{
+          call('replaceImage',[token,el.dataset.oldDelete||'',b,el.files[0].name],
+            r=>{values[i]=JSON.stringify(r);pending--;finish();},
+            e=>{failed=true;pending--;fail(e);}
+          );
+        });
+      }else values[i]=el.dataset.old||'';
+    }else values[i]=el.value;
+  });
+  finish();
+}
 function photoLink(v){try{const p=JSON.parse(v);return p.url?`<a target="_blank" href="${esc(p.url)}">View Photo</a>`:'';}catch(e){return '';}}
 function editRecord(id,rid){const rec=window.currentRecordData.find(x=>x.id===rid);$('editingId').value=rid;rec.values.forEach((v,i)=>{const e=$('rf'+i);if(e.type==='file'){e.dataset.old=v||'';try{e.dataset.oldDelete=JSON.parse(v).deleteUrl||'';}catch(x){e.dataset.oldDelete='';}}else e.value=v==null?'':v;});window.scrollTo(0,$('recordArea').offsetTop);}
 function removeRecord(id,rid){if(confirm('यो Record मेटाउने?'))call('deleteFormRecord',[token,id,rid],()=>openForm(id));}function clearRecordForm(){$('editingId').value='';window.currentForm.fields.forEach((x,i)=>{const e=$('rf'+i);if(e.type==='file')e.value='';else e.value='';});}
