@@ -1,237 +1,50 @@
 <!doctype html>
-<html>
-<head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,sans-serif;background:#eef3f8;color:#172334}
-    header{background:#123d68;color:#fff;padding:16px;font-size:20px;font-weight:bold}
-    main{max-width:1100px;margin:18px auto;padding:12px}
-    .card{background:#fff;border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 3px 14px #1233}
-    input,button{font-size:16px;padding:11px;border:1px solid #c8d2df;border-radius:8px;margin:5px 2px;max-width:100%}
-    input{width:100%}
-    button{background:#1769aa;color:#fff;border:0;font-weight:bold}
-    button.alt{background:#4d6175}
-    .hidden{display:none}
-    #gridbox{overflow:auto;max-height:65vh}
-    table{border-collapse:collapse;background:#fff}
-    td,th{border:1px solid #cbd5df;padding:0;min-width:110px;height:38px}
-    td input{width:100%;height:38px;margin:0;border:0;border-radius:0;padding:6px}
-    #msg{white-space:pre-wrap;color:#a22}
-    .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  </style>
-</head>
-<body>
-<header>📊 Public Sheets App</header>
-<main>
-  <div id="setup" class="card hidden">
-    <h2>पहिलो पटक Admin Setup</h2>
-    <p>Admin विवरण राख्नुहोस्। Google अनुमति दिएपछि Database र Tabs स्वतः बन्नेछन्।</p>
-    <input id="an" placeholder="Admin Name">
-    <input id="au" placeholder="Admin Username">
-    <input id="ap" type="password" placeholder="Admin Password (कम्तीमा 10 अक्षर)">
-    <button onclick="initApp()">Create Database &amp; Admin</button>
-  </div>
-
-  <div id="auth" class="card hidden">
-    <h2>Login</h2>
-    <input id="lu" placeholder="Username">
-    <input id="lp" type="password" placeholder="Password">
-    <button onclick="doLogin()">Login</button>
-    <hr>
-    <h3>नयाँ User Registration</h3>
-    <input id="rn" placeholder="पूरा नाम">
-    <input id="ru" placeholder="Username">
-    <input id="rp" type="password" placeholder="Password (कम्तीमा 8 अक्षर)">
-    <button onclick="reg()">Register Request</button>
-  </div>
-
-  <div id="app" class="card hidden">
-    <div class="toolbar">
-      <b id="who"></b>
-      <button class="alt" onclick="logout()">Logout</button>
-      <button id="manage" class="hidden" onclick="usersList()">Manage Users</button>
-      <button id="dbbtn" class="hidden" onclick="openDb()">Open Database</button>
-    </div>
-    <p>Cell मा लेखेर बाहिर क्लिक गर्दा Save हुन्छ।</p>
-    <div id="gridbox"></div>
-    <div id="userlist"></div>
-  </div>
-  <p id="msg"></p>
-</main>
-
+<html><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef3f8;color:#172334}header{background:#123d68;color:#fff;padding:16px;font-size:20px;font-weight:bold}main{max-width:1100px;margin:16px auto;padding:12px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #1233}input,select,textarea,button{font-size:15px;padding:10px;border:1px solid #c8d2df;border-radius:8px;margin:4px;max-width:100%}input,select,textarea{width:100%}button{background:#1769aa;color:#fff;border:0;font-weight:bold}button.alt{background:#536579}button.danger{background:#b42318}.hidden{display:none}.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{flex:1}.grid{overflow:auto}table{border-collapse:collapse;width:100%;background:white}td,th{border:1px solid #cbd5df;padding:7px;text-align:left}#msg{white-space:pre-wrap;color:#a22}.fieldrow{display:grid;grid-template-columns:2fr 1fr auto;gap:4px}.muted{color:#68778a;font-size:13px}
+</style></head><body>
+<header>📊 Public Sheets App</header><main>
+<div id="setup" class="card hidden"><h2>पहिलो पटक Admin Setup</h2><input id="an" placeholder="Admin Name"><input id="au" placeholder="Admin Username"><input id="ap" type="password" placeholder="Admin Password (कम्तीमा 10 अक्षर)"><button onclick="initApp()">Create Database & Admin</button></div>
+<div id="auth" class="card hidden"><h2>Login</h2><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="Password"><button onclick="doLogin()">Login</button><hr><h3>नयाँ User Registration</h3><input id="rn" placeholder="पूरा नाम"><input id="ru" placeholder="Username"><input id="rp" type="password" placeholder="Password (कम्तीमा 8 अक्षर)"><button onclick="reg()">Register Request</button></div>
+<div id="app" class="hidden">
+<div class="card toolbar"><b id="who"></b><button class="alt" onclick="logout()">Logout</button><button class="alt" onclick="openDb()">Open Database</button></div>
+<div class="card"><div class="tabs"><button onclick="tab('forms')">Forms & Data</button><button onclick="tab('members')">Members</button><button onclick="tab('reminders')">Gmail Reminders</button><button onclick="tab('users')">Users</button><button onclick="tab('grid')">Sheet Grid</button></div></div>
+<section id="forms" class="card hidden"><h2>Dynamic Form Builder</h2><input id="formName" placeholder="Form name"><div id="fields"></div><button class="alt" onclick="addField()">+ Add Field</button><button onclick="saveFormUI()">Save Form</button><hr><div id="formList"></div><div id="formEntry"></div></section>
+<section id="members" class="card hidden"><h2>Member Management</h2><input id="mid" type="hidden"><input id="mname" placeholder="Member name"><input id="memail" type="email" placeholder="Gmail / Email"><input id="mphone" placeholder="Phone"><label>Due date</label><input id="mdue" type="date"><input id="mamount" type="number" placeholder="Amount due"><select id="mstatus"><option>ACTIVE</option><option>INACTIVE</option></select><input id="mphoto" type="file" accept="image/*"><button onclick="saveMemberUI()">Save Member</button><div id="memberList"></div></section>
+<section id="reminders" class="card hidden"><h2>Gmail Automatic Reminders</h2><p>३ दिनअघि, Due Date को दिन र Due Date पछि हरेक दिन Reminder पठाइन्छ।</p><label>दैनिक पठाउने समय (0–23 घण्टा)</label><input id="remHour" type="number" min="0" max="23" value="9"><label><input id="remEnabled" type="checkbox" style="width:auto"> Enable automatic reminders</label><br><button onclick="saveReminder()">Save Reminder Settings</button><p class="muted">पहिलो पटक Gmail र Time-driven trigger को अनुमति मागिन सक्छ।</p><hr><h3>ImgBB API Key</h3><input id="imgKey" type="password" placeholder="ImgBB API Key"><button onclick="saveImgKey()">Save ImgBB Key</button><p class="muted">Key server-side Script Properties मा राखिन्छ, HTML मा देखाइँदैन।</p></section>
+<section id="users" class="card hidden"><h2>User Approval</h2><div id="userList"></div></section>
+<section id="grid" class="card hidden"><h2>Quick Grid (50 × 12)</h2><div id="gridbox" class="grid"></div></section>
+<p id="msg"></p></div></main>
 <script>
-'use strict';
-
-let token = '';
-let role = '';
-
-function el(id) {
-  return document.getElementById(id);
-}
-
-function msg(text) {
-  el('msg').textContent = text || '';
-}
-
-function showFailure(error) {
-  msg(error && error.message ? error.message : String(error || 'अज्ञात त्रुटि'));
-}
-
-function start() {
-  if (!window.google || !google.script || !google.script.run) {
-    msg('Google Apps Script Web App बाट खोल्नुहोस्। Deployment URL जाँच गर्नुहोस्।');
-    return;
-  }
-
-  google.script.run
-    .withSuccessHandler(function(status) {
-      const ready = !!(status && status.ready);
-      el('setup').classList.toggle('hidden', ready);
-      el('auth').classList.toggle('hidden', !ready);
-      msg('');
-    })
-    .withFailureHandler(showFailure)
-    .setupStatus();
-}
-
-function initApp() {
-  msg('Database तयार हुँदैछ...');
-  google.script.run
-    .withSuccessHandler(function() {
-      msg('Database तयार भयो। अब Admin Login गर्नुहोस्।');
-      el('setup').classList.add('hidden');
-      el('auth').classList.remove('hidden');
-    })
-    .withFailureHandler(showFailure)
-    .initializeApp(el('an').value, el('au').value, el('ap').value);
-}
-
-function reg() {
-  google.script.run
-    .withSuccessHandler(function(result) { msg(result); })
-    .withFailureHandler(showFailure)
-    .registerUser(el('rn').value, el('ru').value, el('rp').value);
-}
-
-function doLogin() {
-  msg('Login जाँच हुँदैछ...');
-  google.script.run
-    .withSuccessHandler(function(result) {
-      if (!result || !result.token) {
-        msg('Login सफल भएन। Username र Password जाँच गर्नुहोस्।');
-        return;
-      }
-      token = result.token;
-      role = result.role;
-      el('auth').classList.add('hidden');
-      el('setup').classList.add('hidden');
-      el('app').classList.remove('hidden');
-      el('who').textContent = 'Login: ' + result.user;
-      el('manage').classList.toggle('hidden', role !== 'ADMIN');
-      el('dbbtn').classList.toggle('hidden', role !== 'ADMIN');
-      msg('');
-      loadGrid();
-    })
-    .withFailureHandler(showFailure)
-    .login(el('lu').value, el('lp').value);
-}
-
-function loadGrid() {
-  google.script.run
-    .withSuccessHandler(function(grid) {
-      if (!Array.isArray(grid)) {
-        msg('Database बाट Grid Data आएन।');
-        return;
-      }
-      let table = '<table>';
-      for (let row = 0; row < 50; row++) {
-        table += '<tr>';
-        for (let col = 0; col < 12; col++) {
-          const value = String((grid[row] && grid[row][col]) ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/"/g, '&quot;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-          table += '<td><input value="' + value + '" data-r="' + row +
-            '" data-c="' + col + '" onchange="saveCellValue(this)"></td>';
-        }
-        table += '</tr>';
-      }
-      table += '</table>';
-      el('gridbox').innerHTML = table;
-    })
-    .withFailureHandler(showFailure)
-    .getGrid(token);
-}
-
-function saveCellValue(input) {
-  google.script.run
-    .withSuccessHandler(function() { msg(''); })
-    .withFailureHandler(showFailure)
-    .saveCell(token, input.dataset.r, input.dataset.c, input.value);
-}
-
-function usersList() {
-  google.script.run
-    .withSuccessHandler(function(users) {
-      let table = '<h3>User Requests</h3><table><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr>';
-      (users || []).slice(1).forEach(function(user) {
-        const username = String(user[0] ?? '');
-        const name = String(user[1] ?? '');
-        const userRole = String(user[3] ?? '');
-        const status = String(user[4] ?? '');
-        const safeUser = username.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-        table += '<tr><td>' + safeUser + '</td><td>' + name + '</td><td>' +
-          userRole + '</td><td>' + status + '</td><td>' +
-          '<button type="button" data-user="' + safeUser + '" data-status="APPROVED">Approve</button>' +
-          '<button type="button" class="alt" data-user="' + safeUser + '" data-status="BLOCKED">Block</button>' +
-          '</td></tr>';
-      });
-      table += '</table>';
-      el('userlist').innerHTML = table;
-      el('userlist').querySelectorAll('button[data-user]').forEach(function(button) {
-        button.addEventListener('click', function() {
-          setStatus(button.dataset.user, button.dataset.status);
-        });
-      });
-    })
-    .withFailureHandler(showFailure)
-    .adminUsers(token);
-}
-
-function setStatus(username, status) {
-  google.script.run
-    .withSuccessHandler(function() { usersList(); })
-    .withFailureHandler(showFailure)
-    .changeStatus(token, username, status);
-}
-
-function openDb() {
-  google.script.run
-    .withSuccessHandler(function(url) {
-      if (url) {
-        window.open(url, '_blank');
-      } else {
-        msg('Database URL भेटिएन।');
-      }
-    })
-    .withFailureHandler(showFailure)
-    .databaseUrl(token);
-}
-
-function logout() {
-  token = '';
-  role = '';
-  el('app').classList.add('hidden');
-  el('auth').classList.remove('hidden');
-  el('userlist').innerHTML = '';
-  el('gridbox').innerHTML = '';
-  msg('');
-}
-
-document.addEventListener('DOMContentLoaded', start);
-</script>
-</body>
-</html>
+'use strict';let token='',role='',currentForm=null,editingRecord='';
+function el(id){return document.getElementById(id)}function msg(s){el('msg').textContent=s||''}function fail(e){msg(e&&e.message?e.message:String(e))}
+function call(fn,args,ok){let r=google.script.run.withFailureHandler(fail).withSuccessHandler(ok||function(x){msg(typeof x==='string'?x:'Saved')});r[fn].apply(r,args)}
+function start(){google.script.run.withSuccessHandler(s=>{el('setup').classList.toggle('hidden',!!s.ready);el('auth').classList.toggle('hidden',!s.ready)}).withFailureHandler(fail).setupStatus()}
+function initApp(){call('initializeApp',[el('an').value,el('au').value,el('ap').value],()=>{el('setup').classList.add('hidden');el('auth').classList.remove('hidden');msg('Database र Admin तयार भयो। Login गर्नुहोस्।')})}
+function reg(){call('registerUser',[el('rn').value,el('ru').value,el('rp').value])}
+function doLogin(){call('login',[el('lu').value,el('lp').value],r=>{token=r.token;role=r.role;el('auth').classList.add('hidden');el('app').classList.remove('hidden');el('who').textContent='Login: '+r.user;tab('forms')})}
+function logout(){token='';el('app').classList.add('hidden');el('auth').classList.remove('hidden')}
+function tab(id){['forms','members','reminders','users','grid'].forEach(x=>el(x).classList.toggle('hidden',x!==id));if(id==='forms')loadForms();if(id==='members')loadMembers();if(id==='users')loadUsers();if(id==='grid')loadGrid()}
+function openDb(){call('databaseUrl',[token],u=>window.open(u,'_blank'))}
+function addField(name='',type='text'){const d=document.createElement('div');d.className='fieldrow';d.innerHTML='<input placeholder="Field / Header name" value="'+esc(name)+'"><select><option>text</option><option>number</option><option>date</option><option>email</option><option>dropdown</option><option>photo</option></select><button class="danger" type="button">×</button>';d.querySelector('select').value=type;d.querySelector('button').onclick=()=>d.remove();el('fields').appendChild(d)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveFormUI(){const fields=[...el('fields').children].map(d=>({name:d.querySelector('input').value,type:d.querySelector('select').value}));call('saveForm',[token,currentForm,el('formName').value,fields],r=>{currentForm=null;el('formName').value='';el('fields').innerHTML='';msg('Form र Sheet Header तयार भयो।');loadForms()})}
+function loadForms(){call('listForms',[token],a=>{el('formList').innerHTML='<h3>तपाईंका Forms</h3>'+a.map(f=>`<p><b>${esc(f.name)}</b> <button data-open="${f.id}">Open Data</button> <button class="alt" data-edit="${f.id}">Edit</button> <button class="danger" data-remove="${f.id}">Delete</button></p>`).join('');el('formList').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openForm(b.dataset.open));el('formList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editForm(b.dataset.edit));el('formList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeForm(b.dataset.remove));})}
+function editForm(id){call('listForms',[token],a=>{const f=a.find(x=>x.id===id);if(!f)return;currentForm=id;el('formName').value=f.name;el('fields').innerHTML='';f.fields.forEach(x=>addField(x.name,x.type))})}
+function removeForm(id){if(confirm('यो Form र यसको Sheet delete गर्ने?'))call('deleteForm',[token,id],()=>loadForms())}
+function openForm(id){currentForm=id;call('formRecords',[token,id],r=>{const f=r.form;let out='<h3>'+esc(f.name)+' — Data Entry</h3><div id="recordFields">';f.fields.forEach((x,i)=>{out+='<label>'+esc(x.name)+'</label>';out+='<input data-i="'+i+'" type="'+(x.type==='photo'?'file':x.type)+'">';});out+='</div><button id="saveRecordBtn">Save Entry</button><h3>Records</h3><table><tr>'+f.fields.map(x=>'<th>'+esc(x.name)+'</th>').join('')+'<th>Action</th></tr>';r.records.forEach(rec=>{out+='<tr>'+rec.values.map(v=>'<td>'+esc(v)+'</td>').join('')+'<td><button data-edit-rec="'+rec.id+'">Edit</button><button class="danger" data-delete-rec="'+rec.id+'">Delete</button></td></tr>'});out+='</table>';el('formEntry').innerHTML=out;el('saveRecordBtn').onclick=()=>saveRecordUI(id);el('formEntry').querySelectorAll('[data-edit-rec]').forEach(b=>b.onclick=()=>editRec(id,b.dataset.editRec));el('formEntry').querySelectorAll('[data-delete-rec]').forEach(b=>b.onclick=()=>deleteRec(id,b.dataset.deleteRec));})}
+function editRec(id,rid){call('formRecords',[token,id],r=>{const rec=r.records.find(x=>x.id===rid);if(!rec)return;editingRecord=rid;const inputs=[...el('recordFields').querySelectorAll('[data-i]')];inputs.forEach((x,i)=>{if(x.type!=='file')x.value=rec.values[i]||'';x.dataset.current=rec.values[i]||'';});msg('Editing selected record. Save Entry थिच्नुहोस्।')})}
+function saveRecordUI(id){const inputs=[...el('recordFields').querySelectorAll('[data-i]')];const vals=inputs.map(x=>x.type==='file'?(x.dataset.current||''):x.value);const uploads=inputs.map((x,i)=>new Promise(resolve=>{const f=x.type==='file'&&x.files&&x.files[0];if(!f){resolve();return;}const rd=new FileReader();rd.onload=()=>{call('uploadImage',[token,rd.result.split(',')[1],f.type,f.name],r=>{vals[i]=r.url;resolve();});};rd.onerror=()=>{msg('Photo read भएन');resolve();};rd.readAsDataURL(f);}));Promise.all(uploads).then(()=>call('saveRecord',[token,id,editingRecord,vals],()=>{editingRecord='';openForm(id)}))}
+function deleteRec(id,rid){if(confirm('Delete record?'))call('deleteRecord',[token,id,rid],()=>openForm(id))}
+function loadMembers(){call('listMembers',[token],a=>{el('memberList').innerHTML='<h3>Members</h3><table><tr><th>Photo</th><th>Name</th><th>Email</th><th>Due</th><th>Amount</th><th>Action</th></tr>'+a.map(m=>'<tr><td>'+(m.photoUrl?'<img src="'+esc(m.photoUrl)+'" width="44">':'')+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.dueDate)+'</td><td>'+esc(m.amountDue)+'</td><td><button data-med="'+m.id+'">Edit</button><button class="danger" data-mdel="'+m.id+'">Delete</button></td></tr>').join('')+'</table>';el('memberList').querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>editMember(b.dataset.med));el('memberList').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>removeMember(b.dataset.mdel));})}
+function editMember(id){call('listMembers',[token],a=>{const m=a.find(x=>x.id===id);if(!m)return;el('mid').value=m.id;el('mname').value=m.name;el('memail').value=m.email;el('mphone').value=m.phone;el('mdue').value=m.dueDate?new Date(m.dueDate).toISOString().slice(0,10):'';el('mamount').value=m.amountDue;el('mstatus').value=m.status})}
+function saveMemberUI(){const file=el('mphoto').files[0];const finish=url=>{const m={id:el('mid').value,name:el('mname').value,email:el('memail').value,phone:el('mphone').value,dueDate:el('mdue').value,amountDue:el('mamount').value,status:el('mstatus').value,photoUrl:url||''};call('saveMember',[token,m],()=>{el('mid').value='';loadMembers()})};if(file){const rd=new FileReader();rd.onload=()=>{const b=rd.result.split(',')[1];call('uploadImage',[token,b,file.type,file.name],r=>finish(r.url))};rd.readAsDataURL(file)}else finish('')}
+function removeMember(id){if(confirm('Delete member?'))call('deleteMember',[token,id],loadMembers)}
+function saveReminder(){call('configureReminders',[token,el('remHour').value,el('remEnabled').checked],()=>msg('Reminder settings saved. Gmail authorization आवश्यक पर्न सक्छ।'))}
+function saveImgKey(){call('setImgBBKey',[token,el('imgKey').value],()=>{el('imgKey').value='';msg('ImgBB API Key सुरक्षित रूपमा Script Properties मा Save भयो।')})}
+function loadUsers(){call('adminUsers',[token],a=>{el('userList').innerHTML='<table><tr><th>Username</th><th>Name</th><th>Status</th><th>Action</th></tr>'+a.slice(1).map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[4])+'</td><td><button data-approve="'+esc(r[0])+'">Approve</button><button class="danger" data-block="'+esc(r[0])+'">Block</button></td></tr>').join('')+'</table>';el('userList').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>statusUser(b.dataset.approve,'APPROVED'));el('userList').querySelectorAll('[data-block]').forEach(b=>b.onclick=()=>statusUser(b.dataset.block,'BLOCKED'));})}
+function statusUser(u,s){call('changeStatus',[token,u,s],loadUsers)}
+function loadGrid(){call('getGrid',[token],g=>{let h='<table>';g.forEach((row,i)=>{h+='<tr>';row.forEach((v,j)=>h+='<td><input value="'+esc(v)+'" data-r="'+i+'" data-c="'+j+'" onchange="saveCell(this)"></td>');h+='</tr>'});el('gridbox').innerHTML=h+'</table>'})}
+function saveCell(x){call('saveCell',[token,x.dataset.r,x.dataset.c,x.value],()=>{})}
+document.addEventListener('DOMContentLoaded',start);
+</script></body></html>
