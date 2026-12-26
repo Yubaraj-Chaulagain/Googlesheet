@@ -1,5 +1,23 @@
 <!doctype html><html><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:#eef3f8;color:#172334}header{background:#123d68;color:#fff;padding:17px;font-size:21px;font-weight:bold}main{max-width:1150px;margin:16px auto;padding:12px}.card{background:#fff;border-radius:13px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #1233}input,select,button{font:inherit;padding:10px;border:1px solid #c8d2df;border-radius:8px;margin:4px;max-width:100%}input,select{width:100%}button{background:#1769aa;color:#fff;border:0;font-weight:bold;cursor:pointer}.alt{background:#526579}.danger{background:#b52d36}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.hidden{display:none!important}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #d2dbe5;padding:8px;text-align:left;white-space:nowrap}th{background:#eaf0f6}.muted{color:#667788;font-size:13px}#msg{white-space:pre-wrap;color:#a22;padding:8px}.fieldrow{display:grid;grid-template-columns:2fr 1fr auto;gap:6px;margin:6px 0}.fieldrow input,.fieldrow select{margin:0}.photo{width:52px;height:52px;object-fit:cover;border-radius:50%}.actions{display:flex;gap:4px}.actions button{padding:7px}.formitem{border:1px solid #dce3eb;padding:10px;border-radius:8px;margin:8px 0}
+
+/* Responsive layouts for Chromebook, Windows/macOS desktops and tablets */
+@media (min-width: 900px){
+  main{max-width:1400px;padding:20px 24px}
+  .card{padding:20px}
+  header{padding:20px 28px}
+  .tabs{align-items:stretch}
+  .tabs button{flex:0 1 auto;min-width:150px}
+}
+@media (max-width: 640px){
+  main{margin:8px auto;padding:6px}
+  header{font-size:18px;padding:14px}
+  .card{padding:12px;margin:8px 0}
+  .fieldrow{grid-template-columns:1fr}
+  .row>*{min-width:100%}
+  .tabs button{min-width:calc(50% - 8px)}
+  th,td{padding:7px;font-size:13px}
+}
 </style></head><body><header>📊 Public Sheets App</header><main>
 <section id="setup" class="card hidden"><h2>पहिलो Admin Setup</h2><input id="an" placeholder="Admin Name"><input id="au" placeholder="Admin Username"><input id="ap" type="password" placeholder="Password (कम्तीमा 10 अक्षर)"><button onclick="initApp()">Create Database & Admin</button></section>
 <section id="auth" class="card hidden"><h2>Login</h2><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="Password"><button onclick="loginNow()">Login</button><hr><h3>New User Registration</h3><input id="rn" placeholder="Full Name"><input id="ru" placeholder="Username"><input id="re" type="email" placeholder="Email (optional)"><input id="rp" type="password" placeholder="Password (कम्तीमा 8 अक्षर)"><button onclick="registerNow()">Register Request</button></section>
