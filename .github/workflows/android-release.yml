@@ -26,18 +26,18 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          cmdline-tools-version: latest
-          accept-android-sdk-licenses: true
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools"
+          sdkmanager --install "platforms;android-35"
+          sdkmanager --install "build-tools;35.0.0"
 
       - name: Verify Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           sdkmanager --list_installed
 
       - name: Set up Gradle
@@ -61,7 +61,6 @@ jobs:
           name: Public Sheets App - Build ${{ github.run_number }}
           body: |
             Public Sheets App Android APK
-
             Commit: ${{ github.sha }}
           files: release/Public-Sheets-App-${{ github.run_number }}.apk
           draft: false
