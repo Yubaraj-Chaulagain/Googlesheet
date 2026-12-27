@@ -1,1 +1,226 @@
-hi
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#123d68">
+  <meta name="description" content="Public Sheets App for Chromebook and Desktop">
+
+  <title>Public Sheets App</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #eef3f8;
+      color: #172334;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: min(100%, 520px);
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 30px #12332618;
+      text-align: center;
+    }
+
+    .logo {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 18px;
+    }
+
+    h1 {
+      color: #123d68;
+      margin: 18px 0 8px;
+    }
+
+    .muted {
+      color: #617286;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 14px 0;
+      border: 0;
+      border-radius: 10px;
+      background: #1769aa;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #e8eef5;
+      color: #123d68;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #657487;
+      line-height: 1.55;
+      margin-top: 18px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: #24734a;
+      min-height: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .card {
+        padding: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="card">
+
+    <img
+      class="logo"
+      src="./icons/icon-192.png"
+      alt="Public Sheets App"
+    >
+
+    <h1>Public Sheets App</h1>
+
+    <p class="muted">
+      Welcome to Public Sheets App.
+      Install this application on your Chromebook,
+      Laptop or Desktop.
+    </p>
+
+    <a
+      class="btn"
+      id="openApp"
+      href="https://script.google.com/macros/s/AKfycbwQR2_YAYMVKG6WH3h936q1hb8BXhqeTNhmCg5M3sGPshb3ZKB5RxMhpoBC5eueD49Cmw/exec"
+      target="_blank"
+      rel="noopener"
+    >
+      Open Public Sheets App
+    </a>
+
+    <button
+      class="btn secondary"
+      id="installBtn"
+      hidden
+    >
+      Install App on Chromebook
+    </button>
+
+    <p class="status" id="status"></p>
+
+    <p class="note">
+      Internet connection is required to access
+      Google Sheets and the Apps Script backend.
+      The launcher can be cached, but the main
+      application does not work offline.
+    </p>
+
+  </main>
+
+  <script>
+    let installPrompt = null;
+
+    const installBtn =
+      document.getElementById("installBtn");
+
+    const statusText =
+      document.getElementById("status");
+
+    window.addEventListener(
+      "beforeinstallprompt",
+      event => {
+        event.preventDefault();
+
+        installPrompt = event;
+        installBtn.hidden = false;
+      }
+    );
+
+    installBtn.addEventListener(
+      "click",
+      async () => {
+
+        if (!installPrompt) {
+          statusText.textContent =
+            "Use Chrome menu to install this app.";
+          return;
+        }
+
+        installPrompt.prompt();
+
+        const choice =
+          await installPrompt.userChoice;
+
+        statusText.textContent =
+          choice.outcome === "accepted"
+            ? "Installation accepted."
+            : "Installation cancelled.";
+
+        installPrompt = null;
+        installBtn.hidden = true;
+      }
+    );
+
+    window.addEventListener(
+      "appinstalled",
+      () => {
+        statusText.textContent =
+          "Public Sheets App installed successfully.";
+      }
+    );
+
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener(
+        "load",
+        async () => {
+
+          try {
+            await navigator.serviceWorker.register(
+              "./service-worker.js"
+            );
+
+            statusText.textContent =
+              "App launcher is ready.";
+
+          } catch (error) {
+
+            statusText.textContent =
+              "Launcher cache could not be enabled.";
+
+            console.error(error);
+          }
+        }
+      );
+
+    }
+  </script>
+
+</body>
+</html>
