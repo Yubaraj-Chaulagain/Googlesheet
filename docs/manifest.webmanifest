@@ -1,1 +1,31 @@
-hi gi
+
+{
+  "id": "./",
+  "name": "Public Sheets App",
+  "short_name": "Public Sheets",
+  "description": "Public Sheets App for Chromebook and Desktop",
+
+  "start_url": "./index.html",
+  "scope": "./",
+
+  "display": "standalone",
+  "orientation": "any",
+
+  "background_color": "#eef3f8",
+  "theme_color": "#123d68",
+
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
