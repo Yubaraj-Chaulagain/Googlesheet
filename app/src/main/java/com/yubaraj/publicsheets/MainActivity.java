@@ -21,7 +21,7 @@ import android.view.ViewGroup;
 
 public class MainActivity extends Activity {
     // Paste the deployed Apps Script Web App URL ending in /exec here.
-    private static final String APP_URL = "https://script.google.com/macros/s/AKfycbyiTzuVejgf_mPSTI5JvFiWHdoTfYYeVJmJlxtAsOWUxd0w9cbFUHjsUlToA8MwqMHlCw/exec";
+    private static final String APP_URL = "https://script.google.com/macros/s/AKfycbwB0YTFpmObf7fmuk6YYJlkuho3DrWR0TGKcm9Cq55fGDfR-9-_z_5L0irT8UpPss3pwg/exec";
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST_CODE = 4102;
